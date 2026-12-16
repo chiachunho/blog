@@ -33,6 +33,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Keep every #anchor target (TOC headings, footnotes) clear of the sticky top bar.
+     --topbar-h is measured in Base.astro, since the bar's height changes with wrapping. */
+  scroll-padding-top: calc(var(--topbar-h, 140px) + 16px);
 }
 
 body {
@@ -546,7 +549,6 @@ img {
   letter-spacing: -0.02em;
   line-height: 1.35;
   margin: 2.2em 0 0.8em;
-  scroll-margin-top: clamp(100px, 12vw, 140px);
 }
 .prose h2 {
   font-size: 1.5em;

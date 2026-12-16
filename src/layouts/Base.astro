@@ -107,6 +107,15 @@ const year = new Date().getFullYear();
         }
       </nav>
     </header>
+    <script is:inline>
+      // Expose the sticky top bar's height for html { scroll-padding-top } in global.css.
+      (() => {
+        const bar = document.querySelector('.topbar');
+        const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`);
+        set();
+        new ResizeObserver(set).observe(bar);
+      })();
+    </script>
 
     <main class="container" id="content">
       <slot />
