@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import { postUrl, formatDate, termUrl, type Post } from '../lib/posts';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, description, date, image, categories } = post.data;
+const url = postUrl(post);
+---
+
+<article class="entry">
+  <div class="entry-left">
+    <h2 class="entry-title"><a href={url}>{title}</a></h2>
+    <time class="meta-line first" datetime={date.toISOString()}>{formatDate(date)}</time>
+    {
+      categories.length > 0 && (
+        <div class="meta-line">
+          {categories.map((c, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={termUrl('categories', c)}>{c}</a>
+            </>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <div class="entry-right">
+    {description && <p class="entry-desc">{description}</p>}
+    {
+      image && (
+        <a href={url} class="entry-cover" tabindex="-1" aria-hidden="true">
+          <Image src={image} alt="" widths={[400, 800]} sizes="(max-width: 900px) 100vw, 480px" />
+        </a>
+      )
+    }
+    <a href={url} class="entry-more">Read post <span aria-hidden="true">→</span></a>
+  </div>
+</article>

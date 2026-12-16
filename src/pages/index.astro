@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
 import PostList from '../components/PostList.astro';
 import { SITE } from '../config';
 import { getPosts, withBase } from '../lib/posts';
@@ -9,5 +10,14 @@ const last = Math.ceil(posts.length / SITE.postsPerPage);
 ---
 
 <Base>
-  <PostList posts={posts.slice(0, SITE.postsPerPage)} current={1} last={last} next={last > 1 ? withBase('/page/2/') : undefined} />
+  <div class="split">
+    <Sidebar />
+    <PostList
+      label="Latest posts"
+      posts={posts.slice(0, SITE.postsPerPage)}
+      current={1}
+      last={last}
+      next={last > 1 ? withBase('/page/2/') : undefined}
+    />
+  </div>
 </Base>

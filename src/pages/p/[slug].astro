@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 import Base from '../../layouts/Base.astro';
 import Comments from '../../components/Comments.astro';
 import { SITE } from '../../config';
-import { getPosts, postSlug, formatDate, termUrl, type Post } from '../../lib/posts';
+import { getPosts, postSlug, formatDate, termUrl, withBase, type Post } from '../../lib/posts';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -20,54 +20,86 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 ---
 
 <Base title={title} description={description} image={image?.src} type="article">
-  <article class="post" data-pagefind-body>
-    {image && <Image src={image} alt="" class="post-cover" widths={[800, 1200]} sizes="(max-width: 800px) 100vw, 800px" loading="eager" />}
-    <header class="post-header">
+  <div class="split post-layout">
+    <aside class="post-aside">
+      <a href={withBase('/')} class="back-link">← All posts</a>
+      <dl class="post-meta">
+        <div>
+          <dt>Published</dt>
+          <dd><time datetime={date.toISOString()}>{formatDate(date)}</time></dd>
+        </div>
+        {
+          lastmod && (
+            <div>
+              <dt>Updated</dt>
+              <dd><time datetime={lastmod.toISOString()}>{formatDate(lastmod)}</time></dd>
+            </div>
+          )
+        }
+        {
+          categories.length > 0 && (
+            <div>
+              <dt>Category</dt>
+              <dd>
+                {categories.map((c, i) => (
+                  <>
+                    {i > 0 && ' · '}
+                    <a href={termUrl('categories', c)}>{c}</a>
+                  </>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
       {
-        categories.length > 0 && (
-          <div class="chips">
-            {categories.map((c) => <a class="chip" href={termUrl('categories', c)}>{c}</a>)}
-          </div>
+        toc && tocItems.length > 0 && (
+          <details class="toc" open>
+            <summary>Contents</summary>
+            <ul>
+              {tocItems.map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
         )
       }
-      <h1 data-pagefind-meta="title">{title}</h1>
-      {description && <p class="post-desc">{description}</p>}
-      <p class="meta">
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {lastmod && <> · Updated <time datetime={lastmod.toISOString()}>{formatDate(lastmod)}</time></>}
-      </p>
-    </header>
+    </aside>
 
-    {
-      toc && tocItems.length > 0 && (
-        <details class="toc" open>
-          <summary>目錄</summary>
-          <ul>
-            {tocItems.map((h) => (
-              <li class={`depth-${h.depth}`}>
-                <a href={`#${h.slug}`}>{h.text}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )
-    }
+    <div class="post-main">
+      <article data-pagefind-body>
+        <header class="post-header">
+          <h1 data-pagefind-meta="title">{title}</h1>
+          {description && <p class="post-desc">{description}</p>}
+        </header>
+        {
+          image && (
+            <Image src={image} alt="" class="post-cover" widths={[800, 1200]} sizes="(max-width: 900px) 100vw, 860px" loading="eager" />
+          )
+        }
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
 
-    <div class="prose">
-      <Content />
+      <footer class="post-footer">
+        {
+          tags.length > 0 && (
+            <div class="tags">
+              {tags.map((t) => <a href={termUrl('tags', t)}>#{t}</a>)}
+            </div>
+          )
+        }
+        <p>{SITE.license}</p>
+      </footer>
+      {/* utterances maps comments by pathname, so PR previews must not load it. */}
+      {import.meta.env.BASE_URL === '/' && <Comments />}
     </div>
-
-    <footer class="post-footer">
-      {
-        tags.length > 0 && (
-          <div class="tags">
-            {tags.map((t) => <a href={termUrl('tags', t)}>#{t}</a>)}
-          </div>
-        )
-      }
-      <p class="meta">{SITE.license}</p>
-    </footer>
-  </article>
-  {/* utterances maps comments by pathname, so PR previews must not load it. */}
-  {import.meta.env.BASE_URL === '/' && <Comments />}
+  </div>
+  <script>
+    // On a single-column layout the contents list sits above the post: start it collapsed.
+    if (matchMedia('(max-width: 899px)').matches) document.querySelector('.toc')?.removeAttribute('open');
+  </script>
 </Base>

@@ -8,9 +8,10 @@ const bundle = withBase('/pagefind/');
 <Base title="Search">
   <h1 class="page-title">Search</h1>
   <link href={`${bundle}pagefind-ui.css`} rel="stylesheet" />
+  <div class="section-label"><span>Search posts</span></div>
   <div id="search"></div>
   <noscript>Search requires JavaScript.</noscript>
-  <p class="meta dev-note" hidden id="search-dev-note">搜尋索引在 <code>npm run build</code> 時才會產生，dev 模式下無法使用。</p>
+  <p class="muted dev-note" hidden id="search-dev-note">搜尋索引在 <code>npm run build</code> 時才會產生，dev 模式下無法使用。</p>
   <script is:inline define:vars={{ bundle, baseUrl: withBase('/') }}>
     (() => {
       const s = document.createElement('script');
