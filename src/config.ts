@@ -9,8 +9,7 @@ export const SITE = {
   license: 'Licensed under CC BY-NC-SA 4.0',
   googleAnalyticsId: 'G-L2WL9D18N6',
   utterances: {
-    // NOTE: the git remote is chiachunho/blog; this value is carried over from the old Hugo config.
-    repo: 'chiachun2491/blog',
+    repo: 'chiachunho/blog',
     issueTerm: 'pathname',
     label: 'comments',
   },
