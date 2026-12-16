@@ -25,7 +25,7 @@ image: ./qITG12G.png
 
 ## Github code
 
-> https://github.com/chiachun2491/NTUST_IR/tree/master/homework4
+> https://github.com/chiachunho/NTUST_IR/tree/master/homework4
 
 ## Homework report
 

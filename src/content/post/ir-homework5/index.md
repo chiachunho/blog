@@ -26,7 +26,7 @@ tags:
 
 ## Github code
 
-> https://github.com/chiachun2491/NTUST_IR/tree/master/homework5
+> https://github.com/chiachunho/NTUST_IR/tree/master/homework5
 
 ## Homework report
 

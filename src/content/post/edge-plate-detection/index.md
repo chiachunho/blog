@@ -136,11 +136,11 @@ Application Oriented License Plate(AOLP) Database[^1]: http://aolpr.ntust.edu.tw
 
 ### Colab源碼
 
-+ 自定義車牌偵測模型訓練程式碼 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chiachun2491/NTUST_EdgeAI/blob/main/train.ipynb)
-+ 測試推論結果範例程式碼 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chiachun2491/NTUST_EdgeAI/blob/main/demo.ipynb)
++ 自定義車牌偵測模型訓練程式碼 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chiachunho/NTUST_EdgeAI/blob/main/train.ipynb)
++ 測試推論結果範例程式碼 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/chiachunho/NTUST_EdgeAI/blob/main/demo.ipynb)
 
 ### 資料集及標註檔
 
 由於車牌某部分也是屬於個資的部分，這邊提供我自己收集的**部分**資料集作為訓練範例，且僅作為學術研究使用，不得用於其他用途，已經將訓練集和驗證集的影像和標註檔分別放置在 `yolo_train`, `yolo_valid` 資料夾中。
 
-[![Github Releases (by Release)](https://img.shields.io/github/downloads/chiachun2491/NTUST_EdgeAI/v0.1/total.svg)](https://gitHub.com/chiachun2491/NTUST_EdgeAI/releases/)
+[![Github Releases (by Release)](https://img.shields.io/github/downloads/chiachunho/NTUST_EdgeAI/v0.1/total.svg)](https://github.com/chiachunho/NTUST_EdgeAI/releases/)

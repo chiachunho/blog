@@ -20,6 +20,6 @@ export const MENU = [
   { name: 'About', href: '/about/' },
   { name: 'Archives', href: '/archives/' },
   { name: 'Search', href: '/search/' },
-  { name: 'Github ⇱', href: 'https://github.com/chiachun2491/', external: true },
-  { name: 'Slides ⇱', href: 'https://chiachun2491.github.io/slides/', external: true },
+  { name: 'Github ⇱', href: 'https://github.com/chiachunho', external: true },
+  { name: 'Slides ⇱', href: 'https://slides.jefferyho.cc/', external: true },
 ];
