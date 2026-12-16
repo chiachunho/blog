@@ -11,6 +11,7 @@ npm install
 npm run dev       # http://localhost:4321 (search only works after a build)
 npm run build     # astro build + Pagefind search index -> dist/
 npm run preview
+npm run check     # type-check .astro and .ts files
 ```
 
 ## Writing a post
