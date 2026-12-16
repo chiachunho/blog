@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts, postUrl, formatDate, groupBy, termUrl, withBase } from '../lib/posts';
+import { getPosts, postUrl, formatDate, yearOf, groupBy, termUrl, withBase } from '../lib/posts';
 
 const posts = await getPosts();
 const years = new Map<number, typeof posts>();
 for (const p of posts) {
-  const y = p.data.date.getFullYear();
+  const y = yearOf(p.data.date);
   years.set(y, [...(years.get(y) ?? []), p]);
 }
 const categories = [...groupBy(posts, 'categories').values()].sort((a, b) => b.posts.length - a.posts.length);

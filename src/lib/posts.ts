@@ -13,7 +13,11 @@ export function withBase(path: string): string {
 
 /** Hugo-compatible URL segment for slugs, tags and categories ("Edge AI" -> "edge-ai"). */
 export function urlize(s: string): string {
-  return s.trim().toLowerCase().replace(/\s+/g, '-');
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{M}\p{N}_.~-]/gu, '');
 }
 
 export function postSlug(post: Post): string {
@@ -43,6 +47,13 @@ export function groupBy(posts: Post[], key: 'tags' | 'categories') {
   return map;
 }
 
+const TIME_ZONE = 'Asia/Taipei';
+
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'Asia/Taipei' });
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: TIME_ZONE });
+}
+
+/** Year of a date in the site's time zone, matching formatDate() rather than the build machine's zone. */
+export function yearOf(d: Date): number {
+  return Number(d.toLocaleDateString('en-US', { year: 'numeric', timeZone: TIME_ZONE }));
 }
