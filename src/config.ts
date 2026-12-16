@@ -19,7 +19,7 @@ export const MENU = [
   { name: 'Posts', href: '/' },
   { name: 'Archives', href: '/archives/' },
   { name: 'Search', href: '/search/' },
-  { name: 'About', href: '/about/' },
+  { name: 'About', href: 'https://jefferyho.cc/', external: true },
 ];
 
 // Sidebar links (all external, shown with ↗).
