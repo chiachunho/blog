@@ -2,7 +2,6 @@ export const SITE = {
   title: "Jeffery's Blog",
   description: 'Every accomplishment starts with the decision to try.',
   author: 'Jeffery Ho',
-  emoji: '🦦',
   lang: 'zh-Hant-TW',
   since: 2019,
   postsPerPage: 5,
@@ -15,11 +14,17 @@ export const SITE = {
   },
 };
 
+// Top bar navigation.
 export const MENU = [
-  { name: 'Home', href: '/' },
-  { name: 'About', href: '/about/' },
+  { name: 'Posts', href: '/' },
   { name: 'Archives', href: '/archives/' },
   { name: 'Search', href: '/search/' },
-  { name: 'Github ⇱', href: 'https://github.com/chiachunho', external: true },
-  { name: 'Slides ⇱', href: 'https://slides.jefferyho.cc/', external: true },
+  { name: 'About', href: 'https://jefferyho.cc/', external: true },
+];
+
+// Sidebar links (all external, shown with ↗).
+export const LINKS = [
+  { name: 'github.com/chiachunho', href: 'https://github.com/chiachunho' },
+  { name: 'slides.jefferyho.cc', href: 'https://slides.jefferyho.cc/' },
+  { name: 'jefferyho.cc', href: 'https://jefferyho.cc/' },
 ];

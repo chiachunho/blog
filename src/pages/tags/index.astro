@@ -7,7 +7,8 @@ const groups = [...groupBy(await getPosts(), 'tags')].sort((a, b) => a[1].name.l
 
 <Base title="Tags">
   <h1 class="page-title">Tags</h1>
-  <div class="chips">
-    {groups.map(([key, g]) => <a class="chip" href={withBase(`/tags/${key}/`)}>{g.name} ({g.posts.length})</a>)}
+  <div class="section-label"><span>All tags</span></div>
+  <div class="term-list">
+    {groups.map(([key, g]) => <a href={withBase(`/tags/${key}/`)}>{g.name} <span class="muted">{g.posts.length}</span></a>)}
   </div>
 </Base>

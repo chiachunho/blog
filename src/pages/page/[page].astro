@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import PostList from '../../components/PostList.astro';
 import { SITE } from '../../config';
 import { getPosts, withBase } from '../../lib/posts';
@@ -29,5 +30,8 @@ const props = Astro.props;
 ---
 
 <Base title={`Page ${props.current}`}>
-  <PostList {...props} />
+  <div class="split">
+    <Sidebar />
+    <PostList {...props} />
+  </div>
 </Base>

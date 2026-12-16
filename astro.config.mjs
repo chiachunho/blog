@@ -12,12 +12,12 @@ export default defineConfig({
   site: 'https://blog.jefferyho.cc',
   base,
   trailingSlash: 'always',
-  // Hugo aliases of the about page (src/content/about.md) that the old site served.
-  // Astro does not prefix redirect targets with base, so do it here for PR previews.
+  // The about page and its old Hugo aliases now point to the personal site.
   redirects: {
-    '/about-us': `${base}about/`,
-    '/about-hugo': `${base}about/`,
-    '/contact': `${base}about/`,
+    '/about': 'https://jefferyho.cc/',
+    '/about-us': 'https://jefferyho.cc/',
+    '/about-hugo': 'https://jefferyho.cc/',
+    '/contact': 'https://jefferyho.cc/',
   },
   integrations: [sitemap()],
   markdown: {

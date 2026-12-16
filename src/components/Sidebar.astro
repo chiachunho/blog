@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { SITE, LINKS } from '../config';
+import avatar from '../assets/profile.jpeg';
+---
+
+<aside class="sidebar">
+  <Image src={avatar} alt={SITE.author} width={192} height={192} class="avatar" loading="eager" />
+  <p class="sidebar-bio">{SITE.description}</p>  <div class="sidebar-links">
+    {
+      LINKS.map((l) => (
+        <a href={l.href} target="_blank" rel="noopener noreferrer">
+          {l.name}
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      ))
+    }
+  </div>
+</aside>
