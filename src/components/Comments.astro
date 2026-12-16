@@ -1,0 +1,26 @@
+---
+import { SITE } from '../config';
+const { repo, issueTerm, label } = SITE.utterances;
+---
+
+<section class="comments" id="comments" data-repo={repo} data-issue-term={issueTerm} data-label={label}></section>
+
+<script>
+  const el = document.getElementById('comments');
+  if (el) {
+    const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'github-dark' : 'github-light');
+    const s = document.createElement('script');
+    s.src = 'https://utteranc.es/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('repo', el.dataset.repo!);
+    s.setAttribute('issue-term', el.dataset.issueTerm!);
+    s.setAttribute('label', el.dataset.label!);
+    s.setAttribute('theme', theme());
+    el.appendChild(s);
+    window.addEventListener('themechange', () => {
+      const frame = el.querySelector<HTMLIFrameElement>('iframe.utterances-frame');
+      frame?.contentWindow?.postMessage({ type: 'set-theme', theme: theme() }, 'https://utteranc.es');
+    });
+  }
+</script>

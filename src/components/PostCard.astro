@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import { postUrl, formatDate, urlize, type Post } from '../lib/posts';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, description, date, image, categories } = post.data;
+const url = postUrl(post);
+---
+
+<article class="card">
+  {
+    image && (
+      <a href={url} class="card-cover" tabindex="-1" aria-hidden="true">
+        <Image src={image} alt="" widths={[400, 800]} sizes="(max-width: 800px) 100vw, 760px" />
+      </a>
+    )
+  }
+  <div class="card-body">
+    {
+      categories.length > 0 && (
+        <div class="chips">
+          {categories.map((c) => <a class="chip" href={`/categories/${urlize(c)}/`}>{c}</a>)}
+        </div>
+      )
+    }
+    <h2 class="card-title"><a href={url}>{title}</a></h2>
+    {description && <p class="card-desc">{description}</p>}
+    <time class="meta" datetime={date.toISOString()}>{formatDate(date)}</time>
+  </div>
+</article>

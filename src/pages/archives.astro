@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, postUrl, formatDate, groupBy, urlize } from '../lib/posts';
+
+const posts = await getPosts();
+const years = new Map<number, typeof posts>();
+for (const p of posts) {
+  const y = p.data.date.getFullYear();
+  years.set(y, [...(years.get(y) ?? []), p]);
+}
+const categories = [...groupBy(posts, 'categories').values()].sort((a, b) => b.posts.length - a.posts.length);
+---
+
+<Base title="Archives">
+  <h1 class="page-title">Archives</h1>
+  <section class="section">
+    <h2>Categories</h2>
+    <div class="chips">
+      {categories.map((c) => <a class="chip" href={`/categories/${urlize(c.name)}/`}>{c.name} ({c.posts.length})</a>)}
+    </div>
+    <p><a href="/tags/">All tags →</a></p>
+  </section>
+  {
+    [...years].map(([year, list]) => (
+      <section class="section">
+        <h2>{year}</h2>
+        <ul class="archive-list">
+          {list.map((p) => (
+            <li>
+              <time class="meta">{formatDate(p.data.date)}</time>
+              <a href={postUrl(p)}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

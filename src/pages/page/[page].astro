@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { SITE } from '../../config';
+import { getPosts } from '../../lib/posts';
+
+// Same URLs as Hugo: page 1 is "/", later pages are "/page/N/".
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const size = SITE.postsPerPage;
+  const last = Math.ceil(posts.length / size);
+  return Array.from({ length: Math.max(last - 1, 0) }, (_, i) => {
+    const n = i + 2;
+    return {
+      params: { page: String(n) },
+      props: {
+        posts: posts.slice((n - 1) * size, n * size),
+        current: n,
+        last,
+        prev: n === 2 ? '/' : `/page/${n - 1}/`,
+        next: n < last ? `/page/${n + 1}/` : undefined,
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const props = Astro.props;
+---
+
+<Base title={`Page ${props.current}`}>
+  <PostList {...props} />
+</Base>

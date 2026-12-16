@@ -1,0 +1,37 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export type Post = CollectionEntry<'post'>;
+
+/** Hugo-compatible URL segment for slugs, tags and categories ("Edge AI" -> "edge-ai"). */
+export function urlize(s: string): string {
+  return s.trim().toLowerCase().replace(/\s+/g, '-');
+}
+
+export function postSlug(post: Post): string {
+  return post.data.slug ?? post.id.replace(/\/index$/, '');
+}
+
+export function postUrl(post: Post): string {
+  return `/p/${postSlug(post)}/`;
+}
+
+export async function getPosts(): Promise<Post[]> {
+  const posts = await getCollection('post', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+export function groupBy(posts: Post[], key: 'tags' | 'categories') {
+  const map = new Map<string, { name: string; posts: Post[] }>();
+  for (const p of posts) {
+    for (const name of p.data[key]) {
+      const k = urlize(name);
+      if (!map.has(k)) map.set(k, { name, posts: [] });
+      map.get(k)!.posts.push(p);
+    }
+  }
+  return map;
+}
+
+export function formatDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit', timeZone: 'Asia/Taipei' });
+}

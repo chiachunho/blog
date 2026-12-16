@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { SITE } from '../config';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const last = Math.ceil(posts.length / SITE.postsPerPage);
+---
+
+<Base>
+  <PostList posts={posts.slice(0, SITE.postsPerPage)} current={1} last={last} next={last > 1 ? '/page/2/' : undefined} />
+</Base>

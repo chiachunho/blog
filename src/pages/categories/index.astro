@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, groupBy } from '../../lib/posts';
+
+const groups = [...groupBy(await getPosts(), 'categories')].sort((a, b) => a[1].name.localeCompare(b[1].name));
+---
+
+<Base title="Categories">
+  <h1 class="page-title">Categories</h1>
+  <div class="chips">
+    {groups.map(([key, g]) => <a class="chip" href={`/categories/${key}/`}>{g.name} ({g.posts.length})</a>)}
+  </div>
+</Base>
