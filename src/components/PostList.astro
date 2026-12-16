@@ -1,0 +1,26 @@
+---
+import PostCard from './PostCard.astro';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  prev?: string;
+  next?: string;
+  current?: number;
+  last?: number;
+}
+const { posts, prev, next, current, last } = Astro.props;
+---
+
+<div class="post-list">
+  {posts.map((post) => <PostCard post={post} />)}
+</div>
+{
+  last && last > 1 && (
+    <nav class="pager" aria-label="Pagination">
+      {prev ? <a href={prev}>← Newer</a> : <span />}
+      <span class="meta">{current} / {last}</span>
+      {next ? <a href={next}>Older →</a> : <span />}
+    </nav>
+  )
+}

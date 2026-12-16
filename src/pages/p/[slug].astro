@@ -1,0 +1,73 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import Comments from '../../components/Comments.astro';
+import { SITE } from '../../config';
+import { getPosts, postSlug, formatDate, termUrl, type Post } from '../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: Post };
+const { title, description, date, lastmod, image, categories, tags, toc } = post.data;
+const { Content, headings } = await render(post);
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+<Base title={title} description={description} image={image?.src} type="article">
+  <article class="post" data-pagefind-body>
+    {image && <Image src={image} alt="" class="post-cover" widths={[800, 1200]} sizes="(max-width: 800px) 100vw, 800px" loading="eager" />}
+    <header class="post-header">
+      {
+        categories.length > 0 && (
+          <div class="chips">
+            {categories.map((c) => <a class="chip" href={termUrl('categories', c)}>{c}</a>)}
+          </div>
+        )
+      }
+      <h1 data-pagefind-meta="title">{title}</h1>
+      {description && <p class="post-desc">{description}</p>}
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {lastmod && <> · Updated <time datetime={lastmod.toISOString()}>{formatDate(lastmod)}</time></>}
+      </p>
+    </header>
+
+    {
+      toc && tocItems.length > 0 && (
+        <details class="toc" open>
+          <summary>目錄</summary>
+          <ul>
+            {tocItems.map((h) => (
+              <li class={`depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      {
+        tags.length > 0 && (
+          <div class="tags">
+            {tags.map((t) => <a href={termUrl('tags', t)}>#{t}</a>)}
+          </div>
+        )
+      }
+      <p class="meta">{SITE.license}</p>
+    </footer>
+  </article>
+  {/* utterances maps comments by pathname, so PR previews must not load it. */}
+  {import.meta.env.BASE_URL === '/' && <Comments />}
+</Base>

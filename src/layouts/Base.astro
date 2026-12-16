@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import { SITE, MENU } from '../config';
+import { withBase } from '../lib/posts';
+import avatar from '../assets/profile.jpeg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description = SITE.description, image, type = 'website' } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+// Path without the base prefix, so menu matching works in PR previews too.
+const path = '/' + Astro.url.pathname.slice(import.meta.env.BASE_URL.length).replace(/^\//, '');
+const isActive = (href: string) => (href === '/' ? path === '/' || path.startsWith('/page/') : path.startsWith(href));
+const isPreview = import.meta.env.BASE_URL !== '/';
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('/favicon.png')} />
+    {isPreview && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={withBase('/index.xml')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    {
+      import.meta.env.PROD && !isPreview && SITE.googleAnalyticsId && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalyticsId}`} />
+          <script is:inline define:vars={{ id: SITE.googleAnalyticsId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('config', id);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a href={withBase('/')} class="profile">
+          <span class="avatar-wrap">
+            <Image src={avatar} alt="Avatar" width={120} height={120} class="avatar" loading="eager" />
+            <span class="emoji" aria-hidden="true">{SITE.emoji}</span>
+          </span>
+          <span class="site-title">{SITE.title}</span>
+        </a>
+        <p class="site-subtitle">{SITE.description}</p>
+        <nav class="menu" aria-label="Main">
+          <ul>
+            {
+              MENU.map((m) => (
+                <li>
+                  <a
+                    href={m.external ? m.href : withBase(m.href)}
+                    class:list={{ active: !m.external && isActive(m.href) }}
+                    {...(m.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {m.name}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+          <span class="when-light">🌙 Dark</span><span class="when-dark">☀️ Light</span>
+        </button>
+      </aside>
+
+      <main class="main">
+        <slot />
+        <footer class="site-footer">
+          <p>© {SITE.since} – {year} {SITE.title}</p>
+          <p>Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+        window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+    </script>
+  </body>
+</html>
