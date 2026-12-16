@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Singly Connected Problem | Jeffery&#39;s Blog</title><meta name="description" content="Give an efficient algorithm to determine whether or not a directed graph is singly connected."><link rel="canonical" href="https://blog.jefferyho.cc/pr-preview/pr-3/p/singly-connected-problem/"><link rel="icon" href="/pr-preview/pr-3/favicon.png"><meta name="robots" content="noindex, nofollow"><link rel="alternate" type="application/rss+xml" title="Jeffery's Blog" href="/pr-preview/pr-3/index.xml"><link rel="sitemap" href="/pr-preview/pr-3/sitemap-index.xml"><meta property="og:site_name" content="Jeffery's Blog"><meta property="og:title" content="Singly Connected Problem"><meta property="og:description" content="Give an efficient algorithm to determine whether or not a directed graph is singly connected."><meta property="og:type" content="article"><meta property="og:url" content="https://blog.jefferyho.cc/pr-preview/pr-3/p/singly-connected-problem/"><meta property="og:image" content="https://blog.jefferyho.cc/pr-preview/pr-3/_astro/vIQLtsy.CsM0G-x5.png"><meta name="twitter:card" content="summary_large_image"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><script>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script><link rel="stylesheet" href="/pr-preview/pr-3/_astro/_slug_.D6LbPfL4.css"><link rel="stylesheet" href="/pr-preview/pr-3/_astro/Base.DFpkYZSb.css"></head><body><a class="skip-link" href="#content">Skip to content</a><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button><header class="topbar"><div class="brand"><a href="/pr-preview/pr-3/" class="brand-title">Jeffery Ho<span class="brand-sub"> · Blog</span></a><p class="brand-tagline">Every accomplishment starts with the decision to try.</p></div><nav class="menu" aria-label="Main"><a href="/pr-preview/pr-3/" class="active" aria-current="page">Posts</a><a href="/pr-preview/pr-3/archives/">Archives</a><a href="/pr-preview/pr-3/search/">Search</a><a href="https://jefferyho.cc/" target="_blank" rel="noopener noreferrer">About <span class="arrow" aria-hidden="true">↗</span></a></nav></header><script>
+      // Expose the sticky top bar's height for html { scroll-padding-top } in global.css.
+      (() => {
+        const bar = document.querySelector('.topbar');
+        const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`);
+        set();
+        new ResizeObserver(set).observe(bar);
+      })();
+    </script><main class="container" id="content"><div class="split post-layout"><aside class="post-aside"><a href="/pr-preview/pr-3/" class="back-link">← All posts</a><dl class="post-meta"><div><dt>Published</dt><dd><time datetime="2019-05-30T00:00:00.000Z">May 30, 2019</time></dd></div><div><dt>Category</dt><dd><a href="/pr-preview/pr-3/categories/algorithm/">Algorithm</a></dd></div></dl><details class="toc" open><summary>Contents</summary><ul><li class="depth-2"><a href="#題目說明">題目說明</a></li><li class="depth-2"><a href="#螢幕輸入">螢幕輸入</a></li><li class="depth-2"><a href="#螢幕輸出">螢幕輸出</a></li><li class="depth-3"><a href="#example">Example</a></li><li class="depth-4"><a href="#螢幕輸入-1">螢幕輸入:</a></li><li class="depth-4"><a href="#螢幕輸出-1">螢幕輸出:</a></li><li class="depth-2"><a href="#題目解析">題目解析</a></li><li class="depth-3"><a href="#程式碼">程式碼</a></li><li class="depth-3"><a href="#pseudo-code">Pseudo code</a></li></ul></details></aside><div class="post-main"><article data-pagefind-body><header class="post-header"><h1 data-pagefind-meta="title">Singly Connected Problem</h1><p class="post-desc">Give an efficient algorithm to determine whether or not a directed graph is singly connected.</p></header><img src="/pr-preview/pr-3/_astro/vIQLtsy.CsM0G-x5_Z1jX8dS.webp" srcset="/pr-preview/pr-3/_astro/vIQLtsy.CsM0G-x5_Z1GaAh0.webp 800w, /pr-preview/pr-3/_astro/vIQLtsy.CsM0G-x5_Z29jbpK.webp 1200w" alt sizes="(max-width: 900px) 100vw, 860px" loading="eager" decoding="async" width="1425" height="662" class="post-cover"><div class="prose"><h2 id="題目說明">題目說明</h2>
+<p>Give an efficient algorithm to determine whether or not a directed graph is singly connected.</p>
+<hr>
+<!--more-->
+<h2 id="螢幕輸入">螢幕輸入</h2>
+<p>First line is N, denotes the amount of test case, then there are Ns graph data followed by N. Second line is V, each graph data is composed of V (the number of vertices, &#x3C;= 1000). Third line is E, the number of edges, it does no size limitation, then followed by Es edges which are denoted by pair of vertex (e.g., 2 4 is vertex 2->4, the first vertex number is 0 of all the vertex). Each vertex is an integer in [0, n-1], also notes that the input edge is not ordered by the start vertex.</p>
+<h2 id="螢幕輸出">螢幕輸出</h2>
+<p>If the input graph is singly connected, output the ”YES”, or “NO” if not.</p>
+<p>The test case number should be printed before the answer.</p>
+<h3 id="example">Example</h3>
+<h4 id="螢幕輸入-1">螢幕輸入:</h4>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>2</span></span>
+<span class="line"><span>6</span></span>
+<span class="line"><span>8</span></span>
+<span class="line"><span>0 1</span></span>
+<span class="line"><span>0 4</span></span>
+<span class="line"><span>1 2</span></span>
+<span class="line"><span>2 0</span></span>
+<span class="line"><span>2 1</span></span>
+<span class="line"><span>3 2</span></span>
+<span class="line"><span>4 5</span></span>
+<span class="line"><span>5 4</span></span>
+<span class="line"><span>3</span></span>
+<span class="line"><span>3</span></span>
+<span class="line"><span>0 1</span></span>
+<span class="line"><span>1 2</span></span>
+<span class="line"><span>2 0</span></span></code></pre>
+<h4 id="螢幕輸出-1">螢幕輸出:</h4>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>1 NO</span></span>
+<span class="line"><span>2 YES</span></span></code></pre>
+<hr>
+<h2 id="題目解析">題目解析</h2>
+<p><strong>Singly Connected</strong> 的定義是<strong>任兩點只有一條路徑能到達</strong>。</p>
+<p>於是我們利用 <strong>DFS</strong> 的特性下去處理，當如果做完的 DFS 的 Graph 中有出現 <strong>forward edge 或是 cross edge</strong> 的話，表示兩點間有其他路徑存在，則 <strong>Singly Connected 不成立</strong>。</p>
+<p>因此我們要以每個點為 root 開始走訪過一次 DFS，看是否在每個情況中是否都不會出現 forward edge 和 cross edge，Singly Connected 才成立。</p>
+<p>在 DFS 中提到，當我們第一次走訪 edge (u, v)，我們可以從v點來得知該 edge 的特性：</p>
+<ol>
+<li>若 v 點為白色：表示該 edge 為 tree edge（灰底線）。</li>
+<li>若 v 點為灰色：表示該 edge 為 back edge（B）。</li>
+<li><strong>若 v 點為黑色：表示該 edge 為 forward（F）或 cross（C）edge。</strong></li>
+</ol>
+<p><img alt="" loading="lazy" decoding="async" width="1425" height="662" src="/pr-preview/pr-3/_astro/vIQLtsy.CsM0G-x5_Z1jX8dS.webp">
+測資 1 中以點 3 為 DFS 起點，並出現 cross edge 和重複路徑</p>
+<p><img alt="" loading="lazy" decoding="async" width="1059" height="513" src="/pr-preview/pr-3/_astro/1ndQOUT.Np87TTx7_vr5cn.webp">
+測資 2 中以點 0 為 DFS 起點，並無出現重複路徑</p>
+<p>因此我們知道如何判斷 Graph 中是否有 forward edge 或是 cross edge，我們稍微修改基本 DFS 的流程，當我們在走訪該點所連接的其他點的過程中，如果發現點是白色的話，我們會紀錄 parent 和再呼叫一次 DFS Visit。</p>
+<p>在這裡我們加上另一種情況，也就是用來<strong>判斷是否為 forward 或 cross edge 的情況</strong>，當點是黑色的話，我們回傳 <strong><code>FALSE</code></strong>，並中斷遞迴回到主程式，加快程式。</p>
+<h3 id="程式碼">程式碼</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// main.cpp</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Student ID: B10615043</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Date: May 30, 2019</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Last Update: May 30, 2019</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Problem statement: This C++ program for singly connected problem.</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;iostream></span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">using</span><span style="color:#D73A49;--shiki-dark:#F97583"> namespace</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">struct</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> node</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">      // 0 = white; 1 = gray; 2 = black;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> parent </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">    // -1 = NULL;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> discover </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">   // discover time</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> finish </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">     // finish time</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    vector</span><span style="color:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">> adj;</span><span style="color:#6A737D;--shiki-dark:#6A737D">    // adjacencyList</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> G</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> uIndex</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70">time</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> N;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // input total case number</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    while</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (cin </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> N)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> N; i</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // flag to record this graph singly connected or not</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            bool</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> singly </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> V;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // input Vertex amount</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            cin </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> V;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // create Vector list</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">            node</span><span style="color:#D73A49;--shiki-dark:#F97583"> *</span><span style="color:#24292E;--shiki-dark:#E1E4E8">list </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> new</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> node[V];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> E;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // input Edge amount</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            cin </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> E;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> j </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; j </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> E; j</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a, b;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">                // input connect vertex info to adjacency list</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                cin </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> a </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#24292E;--shiki-dark:#E1E4E8"> b;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                list[a].adj.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">push_back</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(b);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // consider all vertex begin to DFS condition</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> j </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; j </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> V; j</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">                // reset all vertex info but adjacency list</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> k </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; k </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> V; k</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                    list[k].color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                    list[k].parent </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                    list[k].finish </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                    list[k].discover </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">                // call DFS_Visit Function to determine singly connected</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                singly </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(list, j, time);</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">                // if already not singly connected break the loop</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (singly </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">break</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // output case number and singly connect or not</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (singly) cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> " YES"</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> endl;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            else</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cout </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> " NO"</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x3C;&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> endl;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // delete list to free memory</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            delete[]</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> list;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Based on Slide Page 45 DFS-VISIT(G, u)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#E36209;--shiki-dark:#FFAB70"> G</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#E36209;--shiki-dark:#FFAB70"> u</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> time</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // while vertex u has just discovered</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    time </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].discover </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // set the color white to gray</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> G[u].adj.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">size</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(); i</span><span style="color:#D73A49;--shiki-dark:#F97583">++</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // explore edge (u, v)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> v </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> G[u].adj[i];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // if edge is tree edge</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (G[v].color </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        {</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // set parent and go on DFS-Visit</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            G[v].parent </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> u;</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // if return false then also return false to speed up program</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#6F42C1;--shiki-dark:#B392F0">DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(G, v, time)) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // if edge is forward or cross edge then return false</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (G[v].color </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // blacken u, it is finished</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    time </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].finish </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // success DFS visit(G, u) no encounter forward or cross edge return true</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<h3 id="pseudo-code">Pseudo code</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">// Based on Slide Page 45 DFS-VISIT(G, u)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(node</span><span style="color:#D73A49;--shiki-dark:#F97583">*</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> G, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> u, </span><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#D73A49;--shiki-dark:#F97583"> &#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // while vertex u has just discoverd</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    time </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].discover </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // set the color white to gray</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> GRAY</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> each v in G[u].adj[]</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // if edge is tree edge</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (G[v].color </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> WHITE)</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // set parent and go on DFS-Visit</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            G[v].parent </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> u</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            // if return false then also return false to speed up program</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#6F42C1;--shiki-dark:#B392F0">DFS_Visit</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(G, v, time)) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        end </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">        // if edge is forward or cross edge then return false</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (G[v].color </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        end </span><span style="color:#D73A49;--shiki-dark:#F97583">if</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // blacken u, it is finished</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].color </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> BLACK</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    time </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    G[u].finish </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    // success DFS visit(G, u) no encounter forward or cross edge return true</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span></span></code></pre></div></article><footer class="post-footer"><div class="tags"><a href="/pr-preview/pr-3/tags/singly-connected-problem/">#singly connected problem</a><a href="/pr-preview/pr-3/tags/ntust/">#ntust</a><a href="/pr-preview/pr-3/tags/algorithm/">#algorithm</a><a href="/pr-preview/pr-3/tags/homework/">#homework</a><a href="/pr-preview/pr-3/tags/report/">#report</a></div><p>Licensed under CC BY-NC-SA 4.0</p></footer></div></div><script type="module">matchMedia(`(max-width: 899px)`).matches&&document.querySelector(`.toc`)?.removeAttribute(`open`);</script></main><footer class="site-footer"><span>© 2019 – 2026 Jeffery Ho · Licensed under CC BY-NC-SA 4.0</span><span><a href="/pr-preview/pr-3/index.xml">RSS</a> · Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span></footer><script type="module">document.getElementById(`theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`theme`,e),window.dispatchEvent(new CustomEvent(`themechange`,{detail:e}))});</script></body></html>

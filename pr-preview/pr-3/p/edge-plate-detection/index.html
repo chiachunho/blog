@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>利用車牌辨識以檢測違規車牌 | Jeffery&#39;s Blog</title><meta name="description" content="2021 Spring Edge AI Final Project Report"><link rel="canonical" href="https://blog.jefferyho.cc/pr-preview/pr-3/p/edge-plate-detection/"><link rel="icon" href="/pr-preview/pr-3/favicon.png"><meta name="robots" content="noindex, nofollow"><link rel="alternate" type="application/rss+xml" title="Jeffery's Blog" href="/pr-preview/pr-3/index.xml"><link rel="sitemap" href="/pr-preview/pr-3/sitemap-index.xml"><meta property="og:site_name" content="Jeffery's Blog"><meta property="og:title" content="利用車牌辨識以檢測違規車牌"><meta property="og:description" content="2021 Spring Edge AI Final Project Report"><meta property="og:type" content="article"><meta property="og:url" content="https://blog.jefferyho.cc/pr-preview/pr-3/p/edge-plate-detection/"><meta property="og:image" content="https://blog.jefferyho.cc/pr-preview/pr-3/_astro/BNgrLe5.Dl-lvPQw.png"><meta name="twitter:card" content="summary_large_image"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><script>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script><link rel="stylesheet" href="/pr-preview/pr-3/_astro/_slug_.D6LbPfL4.css"><link rel="stylesheet" href="/pr-preview/pr-3/_astro/Base.DFpkYZSb.css"></head><body><a class="skip-link" href="#content">Skip to content</a><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark mode"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></button><header class="topbar"><div class="brand"><a href="/pr-preview/pr-3/" class="brand-title">Jeffery Ho<span class="brand-sub"> · Blog</span></a><p class="brand-tagline">Every accomplishment starts with the decision to try.</p></div><nav class="menu" aria-label="Main"><a href="/pr-preview/pr-3/" class="active" aria-current="page">Posts</a><a href="/pr-preview/pr-3/archives/">Archives</a><a href="/pr-preview/pr-3/search/">Search</a><a href="https://jefferyho.cc/" target="_blank" rel="noopener noreferrer">About <span class="arrow" aria-hidden="true">↗</span></a></nav></header><script>
+      // Expose the sticky top bar's height for html { scroll-padding-top } in global.css.
+      (() => {
+        const bar = document.querySelector('.topbar');
+        const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`);
+        set();
+        new ResizeObserver(set).observe(bar);
+      })();
+    </script><main class="container" id="content"><div class="split post-layout"><aside class="post-aside"><a href="/pr-preview/pr-3/" class="back-link">← All posts</a><dl class="post-meta"><div><dt>Published</dt><dd><time datetime="2021-06-23T00:00:00.000Z">Jun 23, 2021</time></dd></div><div><dt>Category</dt><dd><a href="/pr-preview/pr-3/categories/edge-ai/">Edge AI</a> · <a href="/pr-preview/pr-3/categories/project/">Project</a></dd></div></dl><details class="toc" open><summary>Contents</summary><ul><li class="depth-2"><a href="#摘要說明">摘要說明</a></li><li class="depth-2"><a href="#系統簡介">系統簡介</a></li><li class="depth-3"><a href="#創作發想">創作發想</a></li><li class="depth-3"><a href="#硬體架構">硬體架構</a></li><li class="depth-3"><a href="#工作原理及流程">工作原理及流程</a></li><li class="depth-3"><a href="#資料集建立方式">資料集建立方式</a></li><li class="depth-4"><a href="#論文資料集">論文資料集</a></li><li class="depth-4"><a href="#另外收集的資料集">另外收集的資料集</a></li><li class="depth-3"><a href="#模型選用與訓練">模型選用與訓練</a></li><li class="depth-2"><a href="#實驗結果">實驗結果</a></li><li class="depth-3"><a href="#成果展示說明">成果展示說明</a></li><li class="depth-3"><a href="#改進與優化">改進與優化</a></li><li class="depth-4"><a href="#合併-coco-和-自定義車牌偵測-模型">合併 COCO 和 自定義車牌偵測 模型</a></li><li class="depth-4"><a href="#車牌清晰化">車牌清晰化</a></li><li class="depth-3"><a href="#比較與測試">比較與測試</a></li><li class="depth-2"><a href="#結論">結論</a></li><li class="depth-2"><a href="#參考文獻">參考文獻</a></li><li class="depth-2"><a href="#附錄">附錄</a></li><li class="depth-3"><a href="#colab源碼">Colab源碼</a></li><li class="depth-3"><a href="#資料集及標註檔">資料集及標註檔</a></li><li class="depth-2"><a href="#footnote-label">Footnotes</a></li></ul></details></aside><div class="post-main"><article data-pagefind-body><header class="post-header"><h1 data-pagefind-meta="title">利用車牌辨識以檢測違規車牌</h1><p class="post-desc">2021 Spring Edge AI Final Project Report</p></header><img src="/pr-preview/pr-3/_astro/BNgrLe5.Dl-lvPQw_FyC4R.webp" srcset="/pr-preview/pr-3/_astro/BNgrLe5.Dl-lvPQw_FyC4R.webp 713w" alt sizes="(max-width: 900px) 100vw, 860px" loading="eager" decoding="async" width="713" height="159" class="post-cover"><div class="prose"><ul>
+<li>臺灣科技大學資訊工程系 109學年度第二學期 ( 2021/2/24 - 2021/6/23 )</li>
+<li>課程名稱：人工智慧與邊緣運算實務</li>
+<li>課程代號：CS5149701</li>
+<li>課程講師：許哲豪 (Che-Hao,Hsu / Jack Hsu) 博士</li>
+<li><a href="https://hackmd.io/@OmniXRI-Jack/NTUST-EdgeAI">【課程說明】</a></li>
+</ul>
+<!--more-->
+<h2 id="摘要說明">摘要說明</h2>
+<p>透過照片或影片畫面辨識出車牌號碼後，可以用於檢查自定義的違規車牌資料庫內是否有該違規車牌，以達到檢測違規車輛之用途。</p>
+<h2 id="系統簡介">系統簡介</h2>
+<h3 id="創作發想">創作發想</h3>
+<p>常常看到路邊的停車格計費員在進行收費，利用手上的計費機辨識出車牌後開收費單，因此想到如果還可以搭配檢查該車牌是否為違規車輛，讓計費員可以通報後進行後續處置。</p>
+<h3 id="硬體架構">硬體架構</h3>
+<p>目前設計可以輸入照片或是影片做為分析，使用 Google Colab 進行自定義車牌偵測模型訓練，並於 Google Colab 上進行照片、影片推論。</p>
+<p>原先有要嘗試在樹莓派 (Raspberry Pi) 進行推論，由於後來疫情關係沒找到鏡頭因此沒在樹莓派上嘗試。</p>
+<h3 id="工作原理及流程">工作原理及流程</h3>
+<p>推論的流程共分為三部分，分別為「車輛偵測」－「車牌偵測」－「車牌 OCR」。</p>
+<p>接收到輸入的影像後，會先使用預訓練的 yolo-v4 coco 偵測出畫面上的車輛（汽車、摩托車），再使用自己另外訓練的自定義的車牌偵測資料集偵測出車牌位置後，再使用 tesseract 在車牌位置上進行 OCR 辨識。</p>
+<p><img alt="車牌辨識推論流程示意圖" loading="lazy" decoding="async" width="713" height="159" src="/pr-preview/pr-3/_astro/BNgrLe5.Dl-lvPQw_FyC4R.webp"></p>
+<h3 id="資料集建立方式">資料集建立方式</h3>
+<p>總共使用論文提供的資料集以及自己另外收集的資料集：</p>
+<h4 id="論文資料集">論文資料集</h4>
+<p>Application Oriented License Plate(AOLP) Database<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>: <a href="http://aolpr.ntust.edu.tw/lab/index.html">http://aolpr.ntust.edu.tw/lab/index.html</a></p>
+<p>該資料集共有三種分類，如下圖由左至右分為：</p>
+<ul>
+<li>Access Control (AC)</li>
+<li>Road Patrol (RP)</li>
+<li>Traffic Law Enforcement (LE)</li>
+</ul>
+<p><img alt="AC, RP, LE (AOLP Datasets)" loading="lazy" decoding="async" width="1694" height="382" src="/pr-preview/pr-3/_astro/mvdqb4B.yRDXj7WJ_1FtSaQ.webp"></p>
+<h4 id="另外收集的資料集">另外收集的資料集</h4>
+<p>我有另外自行收集行車記錄器的影片截圖來仿造 AOLP 資料集（如下圖），與 AOLP 資料集比較不同的點是：</p>
+<ul>
+<li>目前有些車牌為 7 碼，AOLP 的都是 6 碼不知道會不會有影響</li>
+<li>另外原資料集的部分都是汽車車牌截圖，我自行產生的部分有一半是機車車牌截圖</li>
+</ul>
+<p><img alt="機車車牌截圖" loading="lazy" decoding="async" width="569" height="132" src="/pr-preview/pr-3/_astro/dJptjud.d57xodTt_rrMyo.webp"></p>
+<h3 id="模型選用與訓練">模型選用與訓練</h3>
+<ol>
+<li><strong>車輛偵測</strong>：
+直接採用了 yolov4 預訓練的 COCO 資料集模型，用於偵測出畫面上的汽車、機車位置。</li>
+<li><strong>車牌偵測</strong>：
+這邊我們使用 yolov4-tiny 自定義上述的資料集，使用 darknet 對資料集進行訓練及推論。</li>
+<li><strong>車牌 OCR 辨識</strong>：
+使用 tesseract 作為 OCR 辨識模型，在車牌偵測的模型後得到車牌位置後，將車牌圖片進行OCR辨識得到車牌字元。</li>
+</ol>
+<p>下圖為車牌偵測模型的訓練過程損失(Loss)及類別平均精確度(mAP)變化圖</p>
+<p><img alt="訓練過程損失(Loss)及類別平均精確度(mAP)變化圖" loading="lazy" decoding="async" width="1000" height="1000" src="/pr-preview/pr-3/_astro/z47DF1N.DdEmdmCx_Z2rGDRd.webp"></p>
+<h2 id="實驗結果">實驗結果</h2>
+<h3 id="成果展示說明">成果展示說明</h3>
+<p>由於疫情期間，因此不便外出拍攝街道停車格影片，因此這邊使用從網路上找到的<a href="https://youtu.be/NrgI_nsZzXU">行車記錄器影片</a>來做測試範例：</p>
+<p>如下圖我們可以看到我們訓練出的模型可以很正確的框出車牌的位置，另外在我們自定義的違規車牌列表中，也有偵測到違規的車牌號碼，在繪製結果圖時，程式也會將違規車牌號碼顯示在畫面上。</p>
+<p><img alt="模型實際偵測結果" loading="lazy" decoding="async" width="580" height="308" src="/pr-preview/pr-3/_astro/RP2sdGG.BmqR1esc_ZQYHHF.webp"></p>
+<p>原先一開始打算直接用資料集訓練車牌偵測模型，但是在實際測試的過程中發現由於資料集都是直接輸入只有車子的畫面，並沒有像行車記錄器那樣的廣角視角，因此才會先多用一層 COCO 模型去先找出汽車、機車的位置，但也有因此減慢了在推論過程中的速度。</p>
+<p><img src="https://i.imgur.com/YMcUCQd.gif" alt=""></p>
+<h3 id="改進與優化">改進與優化</h3>
+<p>這邊提出兩個後續改進的方向：</p>
+<h4 id="合併-coco-和-自定義車牌偵測-模型">合併 COCO 和 自定義車牌偵測 模型</h4>
+<p>應該可以先用目前的推論流程在偵測出車牌位置後，另外收集成新的資料集來重新訓練一個新模型，應該就可以減少兩層模型的推論時間。</p>
+<h4 id="車牌清晰化">車牌清晰化</h4>
+<p>在推論影片的過程中也有發現畫面在移動的過程中，常常會遇到模糊的問題，這邊或許可以參考網路上的做法，訓練出基於 GAN 的模型，將模糊不清的車牌經過模型後變清楚</p>
+<h3 id="比較與測試">比較與測試</h3>
+<p>這邊原先預計使用 OpenVINO 釋出的車牌偵測模型 <a href="https://docs.openvinotoolkit.org/2019_R1/_vehicle_license_plate_detection_barrier_0106_description_vehicle_license_plate_detection_barrier_0106.html">vehicle-license-plate-detection-barrier-0106</a> 來作為車牌偵測的比較對象，但經過測試後發現該模型貌似並不支援台灣的車牌。</p>
+<p><img alt="測試圖像" loading="lazy" decoding="async" width="638" height="170" src="/pr-preview/pr-3/_astro/6DqCueP.DbVvc042_Z9dxIc.webp"></p>
+<h2 id="結論">結論</h2>
+<p>經過測試後可以發現訓練的模型可以正確地找到車牌的位置，但在 OCR 的部分常因為畫面模糊而導致 OCR 辨識不良，後續可以透過修改影像強化或是額外訓練模型來做改善。</p>
+<h2 id="參考文獻">參考文獻</h2>
+<ul>
+<li><a href="https://omnixri.blogspot.com/2021/05/google-colabyolov4-tiny.html">許哲豪 - 如何以Google Colab及Yolov4-tiny來訓練自定義資料集─以狗臉、貓臉、人臉偵測為例</a></li>
+<li><a href="https://github.com/AlexeyAB/darknet">Github - AlexeyAB/darknet</a></li>
+<li><a href="https://ithelp.ithome.com.tw/articles/10227263">iThome - Day26-聽過 OCR 嗎? 實作看看吧 – pytesseract</a></li>
+</ul>
+<h2 id="附錄">附錄</h2>
+<h3 id="colab源碼">Colab源碼</h3>
+<ul>
+<li>自定義車牌偵測模型訓練程式碼 <a href="https://colab.research.google.com/github/chiachunho/NTUST_EdgeAI/blob/main/train.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a></li>
+<li>測試推論結果範例程式碼 <a href="https://colab.research.google.com/github/chiachunho/NTUST_EdgeAI/blob/main/demo.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a></li>
+</ul>
+<h3 id="資料集及標註檔">資料集及標註檔</h3>
+<p>由於車牌某部分也是屬於個資的部分，這邊提供我自己收集的<strong>部分</strong>資料集作為訓練範例，且僅作為學術研究使用，不得用於其他用途，已經將訓練集和驗證集的影像和標註檔分別放置在 <code>yolo_train</code>, <code>yolo_valid</code> 資料夾中。</p>
+<p><a href="https://github.com/chiachunho/NTUST_EdgeAI/releases/"><img src="https://img.shields.io/github/downloads/chiachunho/NTUST_EdgeAI/v0.1/total.svg" alt="Github Releases (by Release)"></a></p>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>G. Hsu, J. Chen and Y. Chung, “Application-Oriented License Plate Recognition,” in IEEE Transactions on Vehicular Technology, vol. 62, no. 2, pp. 552-561, Feb. 2013, doi: 10.1109/TVT.2012.2226218. <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section></div></article><footer class="post-footer"><div class="tags"><a href="/pr-preview/pr-3/tags/ntust/">#ntust</a><a href="/pr-preview/pr-3/tags/plate-detection/">#plate detection</a><a href="/pr-preview/pr-3/tags/edge-ai/">#edge ai</a><a href="/pr-preview/pr-3/tags/report/">#report</a><a href="/pr-preview/pr-3/tags/project/">#project</a><a href="/pr-preview/pr-3/tags/yolov4/">#yolov4</a><a href="/pr-preview/pr-3/tags/tesseract/">#tesseract</a></div><p>Licensed under CC BY-NC-SA 4.0</p></footer></div></div><script type="module">matchMedia(`(max-width: 899px)`).matches&&document.querySelector(`.toc`)?.removeAttribute(`open`);</script></main><footer class="site-footer"><span>© 2019 – 2026 Jeffery Ho · Licensed under CC BY-NC-SA 4.0</span><span><a href="/pr-preview/pr-3/index.xml">RSS</a> · Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span></footer><script type="module">document.getElementById(`theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`theme`,e),window.dispatchEvent(new CustomEvent(`themechange`,{detail:e}))});</script></body></html>
