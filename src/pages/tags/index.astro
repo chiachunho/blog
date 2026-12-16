@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts, groupBy } from '../../lib/posts';
+import { getPosts, groupBy, withBase } from '../../lib/posts';
 
 const groups = [...groupBy(await getPosts(), 'tags')].sort((a, b) => a[1].name.localeCompare(b[1].name));
 ---
@@ -8,6 +8,6 @@ const groups = [...groupBy(await getPosts(), 'tags')].sort((a, b) => a[1].name.l
 <Base title="Tags">
   <h1 class="page-title">Tags</h1>
   <div class="chips">
-    {groups.map(([key, g]) => <a class="chip" href={`/tags/${key}/`}>{g.name} ({g.posts.length})</a>)}
+    {groups.map(([key, g]) => <a class="chip" href={withBase(`/tags/${key}/`)}>{g.name} ({g.posts.length})</a>)}
   </div>
 </Base>

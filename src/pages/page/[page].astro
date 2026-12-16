@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { SITE } from '../../config';
-import { getPosts } from '../../lib/posts';
+import { getPosts, withBase } from '../../lib/posts';
 
 // Same URLs as Hugo: page 1 is "/", later pages are "/page/N/".
 export const getStaticPaths = (async () => {
@@ -18,8 +18,8 @@ export const getStaticPaths = (async () => {
         posts: posts.slice((n - 1) * size, n * size),
         current: n,
         last,
-        prev: n === 2 ? '/' : `/page/${n - 1}/`,
-        next: n < last ? `/page/${n + 1}/` : undefined,
+        prev: withBase(n === 2 ? '/' : `/page/${n - 1}/`),
+        next: n < last ? withBase(`/page/${n + 1}/`) : undefined,
       },
     };
   });

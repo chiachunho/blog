@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { postUrl, formatDate, urlize, type Post } from '../lib/posts';
+import { postUrl, formatDate, termUrl, type Post } from '../lib/posts';
 
 interface Props { post: Post }
 const { post } = Astro.props;
@@ -20,7 +20,7 @@ const url = postUrl(post);
     {
       categories.length > 0 && (
         <div class="chips">
-          {categories.map((c) => <a class="chip" href={`/categories/${urlize(c)}/`}>{c}</a>)}
+          {categories.map((c) => <a class="chip" href={termUrl('categories', c)}>{c}</a>)}
         </div>
       )
     }

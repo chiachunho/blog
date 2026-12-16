@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import { SITE, MENU } from '../config';
+import { withBase } from '../lib/posts';
 import avatar from '../assets/profile.jpeg';
 
 interface Props {
@@ -15,8 +16,10 @@ const { title, description = SITE.description, image, type = 'website' } = Astro
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
-const path = Astro.url.pathname;
+// Path without the base prefix, so menu matching works in PR previews too.
+const path = '/' + Astro.url.pathname.slice(import.meta.env.BASE_URL.length).replace(/^\//, '');
 const isActive = (href: string) => (href === '/' ? path === '/' || path.startsWith('/page/') : path.startsWith(href));
+const isPreview = import.meta.env.BASE_URL !== '/';
 const year = new Date().getFullYear();
 ---
 
@@ -28,9 +31,10 @@ const year = new Date().getFullYear();
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.png" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/index.xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.png')} />
+    {isPreview && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={withBase('/index.xml')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={title ?? SITE.title} />
     <meta property="og:description" content={description} />
@@ -46,7 +50,7 @@ const year = new Date().getFullYear();
       })();
     </script>
     {
-      import.meta.env.PROD && SITE.googleAnalyticsId && (
+      import.meta.env.PROD && !isPreview && SITE.googleAnalyticsId && (
         <>
           <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleAnalyticsId}`} />
           <script is:inline define:vars={{ id: SITE.googleAnalyticsId }}>
@@ -62,7 +66,7 @@ const year = new Date().getFullYear();
   <body>
     <div class="shell">
       <aside class="sidebar">
-        <a href="/" class="profile">
+        <a href={withBase('/')} class="profile">
           <span class="avatar-wrap">
             <Image src={avatar} alt="Avatar" width={120} height={120} class="avatar" loading="eager" />
             <span class="emoji" aria-hidden="true">{SITE.emoji}</span>
@@ -76,7 +80,7 @@ const year = new Date().getFullYear();
               MENU.map((m) => (
                 <li>
                   <a
-                    href={m.href}
+                    href={m.external ? m.href : withBase(m.href)}
                     class:list={{ active: !m.external && isActive(m.href) }}
                     {...(m.external ? { target: '_blank', rel: 'noopener' } : {})}
                   >

@@ -7,6 +7,8 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://blog.jefferyho.cc',
+  // PR preview builds set BASE_PATH=/pr-preview/pr-N/ (see .github/workflows/preview.yml).
+  base: process.env.BASE_PATH || '/',
   trailingSlash: 'always',
   integrations: [sitemap()],
   markdown: {

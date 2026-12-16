@@ -1,18 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/posts';
+
+const bundle = withBase('/pagefind/');
 ---
 
 <Base title="Search">
   <h1 class="page-title">Search</h1>
-  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <link href={`${bundle}pagefind-ui.css`} rel="stylesheet" />
   <div id="search"></div>
   <noscript>Search requires JavaScript.</noscript>
   <p class="meta dev-note" hidden id="search-dev-note">搜尋索引在 <code>npm run build</code> 時才會產生，dev 模式下無法使用。</p>
-  <script is:inline>
+  <script is:inline define:vars={{ bundle, baseUrl: withBase('/') }}>
     (() => {
       const s = document.createElement('script');
-      s.src = '/pagefind/pagefind-ui.js';
-      s.onload = () => new PagefindUI({ element: '#search', showSubResults: true, showImages: false });
+      s.src = `${bundle}pagefind-ui.js`;
+      s.onload = () => new PagefindUI({ element: '#search', baseUrl, showSubResults: true, showImages: false });
       s.onerror = () => (document.getElementById('search-dev-note').hidden = false);
       document.head.appendChild(s);
     })();

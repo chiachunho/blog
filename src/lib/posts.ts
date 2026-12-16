@@ -2,6 +2,15 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'post'>;
 
+/**
+ * Prefix a root-relative path with the configured base path.
+ * Production builds use "/", PR preview builds use "/pr-preview/pr-N/".
+ */
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}${path}`;
+}
+
 /** Hugo-compatible URL segment for slugs, tags and categories ("Edge AI" -> "edge-ai"). */
 export function urlize(s: string): string {
   return s.trim().toLowerCase().replace(/\s+/g, '-');
@@ -12,13 +21,15 @@ export function postSlug(post: Post): string {
 }
 
 export function postUrl(post: Post): string {
-  return `/p/${postSlug(post)}/`;
+  return withBase(`/p/${postSlug(post)}/`);
 }
 
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('post', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
+
+export const termUrl = (kind: 'tags' | 'categories', name: string) => withBase(`/${kind}/${urlize(name)}/`);
 
 export function groupBy(posts: Post[], key: 'tags' | 'categories') {
   const map = new Map<string, { name: string; posts: Post[] }>();
